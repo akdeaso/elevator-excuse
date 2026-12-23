@@ -1,0 +1,42 @@
+"""Entry for 'The Funniest One-Line Excuse Your Elevator Gave for
+Stopping Between Floors'.
+
+Writes one excuse line, in the elevator's own first-person voice, to
+$MAKEFUN_OUTPUT_DIR/entry.txt (falling back to /output/entry.txt,
+per the bounty rules). Standard library only.
+"""
+
+import os
+import sys
+
+ENTRY = (
+    "I stopped between 2 and 3 until Ravi admits he pressed all 14 "
+    "buttons; he's on floor 9 of his apology."
+)
+
+MAX_CHARS = 160
+
+
+def validate(text):
+    if not text.strip():
+        raise ValueError("entry must not be empty")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in text):
+        raise ValueError("entry must not contain control characters")
+    if len(text) > MAX_CHARS:
+        raise ValueError("entry exceeds %d characters" % MAX_CHARS)
+    return text
+
+
+def main():
+    validate(ENTRY)
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(ENTRY + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
