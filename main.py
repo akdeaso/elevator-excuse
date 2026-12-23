@@ -10,7 +10,13 @@ DEFAULT_OUTPUT_DIR = "/output"
 
 
 def validate(text):
-    """Raise ValueError with a specific message if text is not a valid entry."""
+    """Check that text is a valid entry; raise ValueError naming the first failure.
+
+    Checks, in order: non-empty; no line break (\\n or \\r); no control
+    characters (Unicode category Cc, which also covers tab and U+0085); at most
+    MAX_CHARS characters. Length counts Unicode code points, not bytes.
+    U+2028/U+2029 are not Cc, so they are not caught as line breaks.
+    """
     if not text:
         raise ValueError("entry is empty")
     if "\n" in text or "\r" in text:
